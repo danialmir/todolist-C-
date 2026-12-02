@@ -1,21 +1,41 @@
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddSingleton<ITodoService,TodoService>();
-var app = builder.Build();
+builder.Services.AddDbContext<TodoDb>(o => o.UseSqlite("Data Source= todos.db"));
+builder.Services.AddValidation();
 
+var app = builder.Build(); 
 
+app.MapGet("/todo", async (TodoDb db)=> await db.Todos.Select((Todo t)=>new TodoRequestDto(t.Id,t.Title,t.Isdone)).ToListAsync());
 
-app.MapGet("/todo" , (ITodoService service, ITodoService service1)=> new {a =service.Id , b = service1.Id});
-app.Use(async (context, next) =>
+app.MapGet("/todo/{id}", async (int id , TodoDb db) => await db.Todos.FindAsync(id) is Todo todo ? Results.Ok(new TodoRequestDto(todo.Id,todo.Title,todo.Isdone)): Results.NotFound());
+
+app.MapPost("/todo",async (TodoCreateDto todoDto , TodoDb db) =>
 {
-   Console.WriteLine("hello");
-   await next();
-   Console.WriteLine("goodbye"); 
+    var todo = new Todo {Title = todoDto.Title};
+    db.Todos.Add(todo);
+    await db.SaveChangesAsync();
+    return Results.Created($"/todo/{todo.Id}",new TodoRequestDto(todo.Id , todo.Title,todo.Isdone));
+} );
+
+app.MapPut("/todo/{id}",async (int id , TodoUpdateDto input,TodoDb db) =>
+{
+    var todo = await db.Todos.FindAsync(id);
+    if(todo is null) return Results.NotFound();
+
+    todo.Title = input.Title;
+
+    await db.SaveChangesAsync();
+    return Results.NoContent();
 });
-app.Use(async (context,next)=>
+
+app.MapDelete("/todo/{id}", async (int id, TodoDb db) =>
 {
-    Console.WriteLine($"requsest {context.Request.Method} {context.Request.Path}");
-    await next();
-    Console.WriteLine($"Response: {context.Response.StatusCode}");
-}
-);
+    var todo = await db.Todos.FindAsync(id);
+    if (todo is null) return Results.NotFound();
+    db.Todos.Remove(todo);
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+});
+
 app.Run();
