@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-
+using DTOs;
 
 
 public class TodoServices : ITodoServices
@@ -13,13 +13,13 @@ public class TodoServices : ITodoServices
 
     public async Task<List<TodoRequestDto>> GetAllTodosAsync()
     {
-        return await _db.Todos.Select(t => new TodoRequestDto(t.Id,t.Title,t.Isdone)).ToListAsync();        
+        return await _db.Todos.Select(t => new TodoRequestDto(t.Id,t.Title,t.Isdone,t.States)).ToListAsync();        
     }
 
     public async Task<TodoRequestDto?> GetTodoAysnc(int id)
     {
         var todo = await  _db.Todos.FindAsync(id);
-        return todo is null ? null : new TodoRequestDto(todo.Id,todo.Title,todo.Isdone);
+        return todo is null ? null : new TodoRequestDto(todo.Id,todo.Title,todo.Isdone,todo.States);
     }
     public async Task<TodoRequestDto> CreateTodoAsync(TodoCreateDto sentTodo)
     {
@@ -29,7 +29,7 @@ public class TodoServices : ITodoServices
         };
         _db.Todos.Add(todo);
         await _db.SaveChangesAsync();
-        return new TodoRequestDto(todo.Id,todo.Title,todo.Isdone);
+        return new TodoRequestDto(todo.Id,todo.Title,todo.Isdone,todo.States);
 
     }
     public async Task<bool> UpdateTodoAsync(int id,TodoUpdateDto updatedTodo)
@@ -52,6 +52,16 @@ public class TodoServices : ITodoServices
         _db.Todos.Remove(todo);
         await _db.SaveChangesAsync();
         return true;
+    }
+    public async Task<bool> MarkOngoing(int id)
+    {
+        var todo =await  _db.Todos.FindAsync(id);
+        if(todo is null) return false;
+        todo.States = TodoStates.Ongoing;
+        await _db.SaveChangesAsync();
+        return true;
+
+
     }
     
 }

@@ -1,3 +1,5 @@
+using DTOs;
+
 public static class TodoEndPoints
 {
     public static void MapTodoEndpoints(this IEndpointRouteBuilder app)
@@ -21,6 +23,10 @@ public static class TodoEndPoints
         });
         group.MapPut("/{id}", async (int id , TodoUpdateDto input , ITodoServices todoServices) => await todoServices.UpdateTodoAsync(id,input) ? Results.NoContent(): Results.Problem(title: "Not found" , detail: "the todo with the given id is not found", statusCode: StatusCodes.Status404NotFound));
         group.MapDelete("/{id}", async (int id,ITodoServices todoServices)=> await todoServices.DeleteTodoAsync(id) ? Results.NoContent() : Results.Problem(title: "Not found" , detail: "the todo with the given id is not found", statusCode: StatusCodes.Status404NotFound));        
+        group.MapPut("/markOngoing/{id}",async (int id , ITodoServices services) =>
+        {
+            return await services.MarkOngoing(id) ? Results.NoContent() :Results.Problem(title: "Not found" , detail: "the todo with the given id is not found", statusCode: StatusCodes.Status404NotFound) ;
+        });
     }
     
 }
