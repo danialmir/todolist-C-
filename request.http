@@ -1,33 +1,54 @@
-GET http://localhost:5104/todo
+@baseUrl = http://localhost:5104
 
-###
-
-GET http://localhost:5104/todo/3
-
-###
-POST http://localhost:5104/todo
+### Register
+POST {{baseUrl}}/register
 Content-Type: application/json
 
 {
-    "id": 3,
-    "title": "get a Cat",
-    "isDone": false
+    "email": "danialmir778@gmail.com",
+    "password": "Danialmir@1928"
 }
 
-###
-
-PUT http://localhost:5104/todo/3
+### Login
+# @name login
+POST {{baseUrl}}/login
 Content-Type: application/json
 
 {
-    "title": "im updated",
-    "isDone": true
+    "email": "test@test.com",
+    "password": "Passw0rd!"
+}
+### Login
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+    "email": "danialmir778@gmail.com",
+    "password": "Danialmir@1928"
 }
 
 ###
+@token = {{login.response.body.$.token}}
 
-DELETE http://localhost:5104/todo/3
+### Get all todos
+GET {{baseUrl}}/todo
+Authorization: Bearer {{token}}
 
-###
+### Create a todo
+POST {{baseUrl}}/todo
+Authorization: Bearer {{token}}
+Content-Type: application/json
 
-PUT  http://localhost:5104/todo/markRead/4
+{
+    "title": "get a cat"
+}
+
+### Mark ongoing
+PUT {{baseUrl}}/todo/markOngoing/1
+Authorization: Bearer {{token}}
+
+### Find a todo
+
+GET {{baseUrl}}/todo/8
+Authorization: Bearer {{token}}
